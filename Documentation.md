@@ -25,23 +25,22 @@ Generated automatically via Tcl script.
     * [listfilter](#::tools::lists::listfilter)
     * [lfiltermap](#::tools::lists::lfiltermap)
     * [lfold](#::tools::lists::lfold)
-    * [lhead](#::tools::lists::lhead)
+    * [lfirst](#::tools::lists::lfirst)
     * [lsecond](#::tools::lists::lsecond)
     * [llast](#::tools::lists::llast)
     * [ltail](#::tools::lists::ltail)
-    * [head](#::tools::lists::head)
+    * [lhead](#::tools::lists::lhead)
     * [lbutlast](#::tools::lists::lbutlast)
-    * [nth](#::tools::lists::nth)
-    * [nthrest](#::tools::lists::nthrest)
+    * [lnth](#::tools::lists::lnth)
+    * [lnthrest](#::tools::lists::lnthrest)
     * [lfindnext](#::tools::lists::lfindnext)
     * [lists](#::tools::lists::lists)
 * **Namespace:** `::tools::props::Props`
     * [Class Definition](#::tools::props::Props)
-* **Namespace:** `::tools::tcldoc`
-    * [generate_markdown](#::tools::tcldoc::generate_markdown)
 * **Class: ::tools::props::Props (Members):**
     * [constructor](#Class: ::tools::props::Props::constructor)
     * [set_allowed_props](#Class: ::tools::props::Props::set_allowed_props)
+    * [permits_new_props](#Class: ::tools::props::Props::permits_new_props)
     * [pemits_new_props](#Class: ::tools::props::Props::pemits_new_props)
     * [prop](#Class: ::tools::props::Props::prop)
     * [propdef](#Class: ::tools::props::Props::propdef)
@@ -65,7 +64,7 @@ Generated automatically via Tcl script.
 ## <a name="::tools::assert::fail"></a>Scope: `::tools::assert` | proc: **fail**
 
 ```tcl
-proc fail {{msg "Assestion failed"}}
+proc fail {{msg "Assertion failed"}}
 ```
 
 Throw error  
@@ -80,7 +79,7 @@ Throw error
 ## <a name="::tools::assert::assert-true"></a>Scope: `::tools::assert` | proc: **assert-true**
 
 ```tcl
-proc assert-true {bool {msg "Assestion failed"}}
+proc assert-true {bool {msg "Assertion failed"}}
 ```
 
 Return error if is false  
@@ -96,7 +95,7 @@ Return error if is false
 ## <a name="::tools::assert::assert-false"></a>Scope: `::tools::assert` | proc: **assert-false**
 
 ```tcl
-proc assert-false {bool {msg "Assestion failed"}}
+proc assert-false {bool {msg "Assertion failed"}}
 ```
 
 Return error if is true  
@@ -112,7 +111,7 @@ Return error if is true
 ## <a name="::tools::assert::assert"></a>Scope: `::tools::assert` | proc: **assert**
 
 ```tcl
-proc assert {cond {msg "Assestion failed"}}
+proc assert {cond {msg "Assertion failed"}}
 ```
 
 Return error if condition is false  
@@ -191,19 +190,353 @@ Return error v is not empty
 
 ---
 
-## <a name="::tools::tcldoc::generate_markdown"></a>Scope: `::tools::tcldoc` | proc: **generate_markdown**
+## <a name="::tools::dicts::dictget"></a>Scope: `::tools::dicts` | proc: **dictget** `[alias exported]`
 
 ```tcl
-proc generate_markdown {sources docpath}
+proc dictget {d args}
 ```
 
-Gerenate markdown documentaiton from TCL code comments  
+Get value from dict. Last 'key' is the default value  
+
+@patam Args keys to get  
+@return Value or default value  
+
+**Parameters:**
+
+  * **d**: The dict
+
+---
+
+## <a name="::tools::dicts::dictmap"></a>Scope: `::tools::dicts` | proc: **dictmap** `[alias exported]`
+
+```tcl
+proc dictmap {d key lambda}
+```
+
+Map value of dict by key.  
+
+```tcl
+map [dict key value] key {{v} {set v}}
+```
+
+
+@patam Dict key  
+@return Lambda to apply  
+
+**Parameters:**
+
+  * **d**: The dict
+
+---
+
+## <a name="::tools::dicts::dictkeyslist"></a>Scope: `::tools::dicts` | proc: **dictkeyslist** `[alias exported]`
+
+```tcl
+proc dictkeyslist {d args}
+```
+
+Get list of values by keys  
 
 
 **Parameters:**
 
-  * **sources**: Source files do analyze
-  * **docpath**: Path do create documentation
+  * **d**: The dict
+  * **args**: List of keys to get
+
+---
+
+## <a name="::tools::dicts::dictupdate"></a>Scope: `::tools::dicts` | proc: **dictupdate** `[alias exported]`
+
+```tcl
+proc dictupdate {var key lambda}
+```
+
+Update value by lambda result  
+
+```tcl
+update [dict key value] key {{v} {return other}}
+```
+
+
+
+**Parameters:**
+
+  * **var**: The dict
+  * **key**: The dict key
+  * **lambda**: The lambda
+
+---
+
+## <a name="::tools::dicts::dicts"></a>Scope: `::tools::dicts` | proc: **dicts**
+
+```tcl
+proc dicts {cmd d args}
+```
+
+Function that handle all commands of dicts file  
+
+
+**Parameters:**
+
+  * **cmd**: Command
+  * **d**: The dict
+  * **args**: The command arguments
+
+---
+
+## <a name="::tools::lists::listmap"></a>Scope: `::tools::lists` | proc: **listmap** `[alias exported]`
+
+```tcl
+proc listmap {l lambda}
+```
+
+# Create new list with mapped items  
+
+@retrun New list  
+
+**Parameters:**
+
+  * **l**: List
+  * **lambda**: Lambda to apply create new item
+
+---
+
+## <a name="::tools::lists::listfilter"></a>Scope: `::tools::lists` | proc: **listfilter** `[alias exported]`
+
+```tcl
+proc listfilter {l lambda}
+```
+
+# Return a new list with filtered items  
+
+@retrun New list  
+
+**Parameters:**
+
+  * **l**: List
+  * **lambda**: Lambda to apply filter
+
+---
+
+## <a name="::tools::lists::lfiltermap"></a>Scope: `::tools::lists` | proc: **lfiltermap** `[alias exported]`
+
+```tcl
+proc lfiltermap {l lfilter lmap}
+```
+
+# Map only filteres items  
+
+@retrun New list  
+
+**Parameters:**
+
+  * **l**: List
+  * **lfilter**: Lambda to apply filter
+  * **lmap**: Lambda to apply map
+
+---
+
+## <a name="::tools::lists::lfold"></a>Scope: `::tools::lists` | proc: **lfold** `[alias exported]`
+
+```tcl
+proc lfold {l acc lambda}
+```
+
+# Fold list  
+
+
+**Parameters:**
+
+  * **l**: The list
+  * **acc**: Inicial accumulator
+  * **lambda**: Lambda to apply accumulator
+
+---
+
+## <a name="::tools::lists::lfirst"></a>Scope: `::tools::lists` | proc: **lfirst** `[alias exported]`
+
+```tcl
+proc lfirst {l {def ""}}
+```
+
+# Get first or default value  
+
+@return The first value or default  
+
+**Parameters:**
+
+  * **l**: The list
+  * **def**: The default value
+
+---
+
+## <a name="::tools::lists::lsecond"></a>Scope: `::tools::lists` | proc: **lsecond** `[alias exported]`
+
+```tcl
+proc lsecond {l {def ""}}
+```
+
+# Get second or default value  
+
+@return The second value or default  
+
+**Parameters:**
+
+  * **l**: The list
+  * **def**: The default value
+
+---
+
+## <a name="::tools::lists::llast"></a>Scope: `::tools::lists` | proc: **llast** `[alias exported]`
+
+```tcl
+proc llast {l {def ""}}
+```
+
+# Get last or default value  
+
+@return The last value or default  
+
+**Parameters:**
+
+  * **l**: The list
+  * **def**: The default value
+
+---
+
+## <a name="::tools::lists::ltail"></a>Scope: `::tools::lists` | proc: **ltail** `[alias exported]`
+
+```tcl
+proc ltail {l}
+```
+
+# Get tail of list  
+
+@return The tail of list  
+
+**Parameters:**
+
+  * **l**: The list
+
+---
+
+## <a name="::tools::lists::lhead"></a>Scope: `::tools::lists` | proc: **lhead** `[alias exported]`
+
+```tcl
+proc lhead {l {def ""}}
+```
+
+# Get first or default value  
+
+@return The first value or default  
+
+**Parameters:**
+
+  * **l**: The list
+  * **def**: The default value
+
+---
+
+## <a name="::tools::lists::lbutlast"></a>Scope: `::tools::lists` | proc: **lbutlast** `[alias exported]`
+
+```tcl
+proc lbutlast {l {def ""}}
+```
+
+# Get list[end-1]  
+
+@return list[end-1] or default  
+
+**Parameters:**
+
+  * **l**: The list
+  * **def**: Default value
+
+---
+
+## <a name="::tools::lists::lnth"></a>Scope: `::tools::lists` | proc: **lnth** `[alias exported]`
+
+```tcl
+proc lnth {l i {def ""}}
+```
+
+# Get list item by index  
+
+@return The value of index or default value  
+
+**Parameters:**
+
+  * **l**: The list
+  * **i**: The index
+
+---
+
+## <a name="::tools::lists::lnthrest"></a>Scope: `::tools::lists` | proc: **lnthrest** `[alias exported]`
+
+```tcl
+proc lnthrest {l i}
+```
+
+# Get sublist start on index to end  
+
+@return The new sublist  
+
+**Parameters:**
+
+  * **l**: The list
+  * **i**: The index
+
+---
+
+## <a name="::tools::lists::lfindnext"></a>Scope: `::tools::lists` | proc: **lfindnext** `[alias exported]`
+
+```tcl
+proc lfindnext {l query args}
+```
+
+# Return next of query index  
+
+Next is found index + 1. If -all is set, each founded index + 1 is returned orlse only first result is returned.  
+Of size is set, calcule next + size to generate a list of results that represents the next of founded index.  
+
+args:  
+-all Use to return all next values to all index found, orelse return only first result.  
+-size Use to set return size (next+size), default is 1  
+
+If next + max > list size, a erros is thrown  
+```tcl
+[findnext {a b c d c y} c -all] == {d y}
+[findnext {a b -opt x y} -opt -size 2] == {x y}
+[findnext {a b -opt x y -opt z f} -opt -all -size 2] == {{x y} {z f}}
+[findnext {a b -opt x y c -opt z f d} -opt -all -size 2] == {{x y} {z f}}
+[findnext {a b -opt x y c -opt z f d} -opt -all] == {x z}
+[findnext {a b -opt x y c -opt z f d} -opt] == x
+```
+
+@return The next  
+
+**Parameters:**
+
+  * **l**: The list
+  * **query**: Query to search
+  * **args**: -all -size
+
+---
+
+## <a name="::tools::lists::lists"></a>Scope: `::tools::lists` | proc: **lists**
+
+```tcl
+proc lists {cmd args}
+```
+
+# Function that handle all commands of lists file  
+
+
+**Parameters:**
+
+  * **cmd**: Command
+  * **d**: The dict
+  * **args**: The command arguments
 
 ---
 
@@ -256,14 +589,24 @@ Configure allowed props
 
 ---
 
+## <a name="Class: ::tools::props::Props::permits_new_props"></a>Scope: `Class: ::tools::props::Props` | method: **permits_new_props**
+
+```tcl
+method permits_new_props {}
+```
+
+Configure to permit adding new props  
+
+
+---
+
 ## <a name="Class: ::tools::props::Props::pemits_new_props"></a>Scope: `Class: ::tools::props::Props` | method: **pemits_new_props**
 
 ```tcl
 method pemits_new_props {}
 ```
 
-Configute to permits add new props  
-
+Deprecated: misspelled name kept for compatibility, use permits_new_props  
 
 ---
 
@@ -440,7 +783,7 @@ method bool {name}
 
 Get value from boolean prop  
 
-@return true if property is 1 or true  
+@return 1 if the value is a Tcl true value (1, true, yes, on), orelse 0  
 
 **Parameters:**
 
@@ -539,356 +882,6 @@ If a prop not be configured by JsonProps and OnlyJsonProps is false, so
 it not will be present on tpl values  
 
 @return The json result  
-
----
-
-## <a name="::tools::lists::listmap"></a>Scope: `::tools::lists` | proc: **listmap** `[alias exported]`
-
-```tcl
-proc listmap {l lambda}
-```
-
-# Create new list with mapped items  
-
-@retrun New list  
-
-**Parameters:**
-
-  * **l**: List
-  * **lambda**: Lambda to apply create new item
-
----
-
-## <a name="::tools::lists::listfilter"></a>Scope: `::tools::lists` | proc: **listfilter** `[alias exported]`
-
-```tcl
-proc listfilter {l lambda}
-```
-
-# Return a new list with filtered items  
-
-@retrun New list  
-
-**Parameters:**
-
-  * **l**: List
-  * **lambda**: Lambda to apply filter
-
----
-
-## <a name="::tools::lists::lfiltermap"></a>Scope: `::tools::lists` | proc: **lfiltermap** `[alias exported]`
-
-```tcl
-proc lfiltermap {l lfilter lmap}
-```
-
-# Map only filteres items  
-
-@retrun New list  
-
-**Parameters:**
-
-  * **l**: List
-  * **lfilter**: Lambda to apply filter
-  * **lmap**: Lambda to apply map
-
----
-
-## <a name="::tools::lists::lfold"></a>Scope: `::tools::lists` | proc: **lfold** `[alias exported]`
-
-```tcl
-proc lfold {l acc lambda}
-```
-
-# Fold list  
-
-
-**Parameters:**
-
-  * **l**: The list
-  * **acc**: Inicial accumulator
-  * **lambda**: Lambda to apply accumulator
-
----
-
-## <a name="::tools::lists::lhead"></a>Scope: `::tools::lists` | proc: **lhead** `[alias exported]`
-
-```tcl
-proc lhead {l {def ""}}
-```
-
-# Get first or default value  
-
-@return The first value or default  
-
-**Parameters:**
-
-  * **l**: The list
-  * **def**: The default value
-
----
-
-## <a name="::tools::lists::lsecond"></a>Scope: `::tools::lists` | proc: **lsecond** `[alias exported]`
-
-```tcl
-proc lsecond {l {def ""}}
-```
-
-# Get second or default value  
-
-@return The second value or default  
-
-**Parameters:**
-
-  * **l**: The list
-  * **def**: The default value
-
----
-
-## <a name="::tools::lists::llast"></a>Scope: `::tools::lists` | proc: **llast** `[alias exported]`
-
-```tcl
-proc llast {l {def ""}}
-```
-
-# Get last or default value  
-
-@return The last value or default  
-
-**Parameters:**
-
-  * **l**: The list
-  * **def**: The default value
-
----
-
-## <a name="::tools::lists::ltail"></a>Scope: `::tools::lists` | proc: **ltail** `[alias exported]`
-
-```tcl
-proc ltail {l}
-```
-
-# Get tail of list  
-
-@return The tail of list  
-
-**Parameters:**
-
-  * **l**: The list
-
----
-
-## <a name="::tools::lists::head"></a>Scope: `::tools::lists` | proc: **head**
-
-```tcl
-proc head {l {def ""}}
-```
-
-# Get first or default value  
-
-@return The first value or default  
-
-**Parameters:**
-
-  * **l**: The list
-  * **def**: The default value
-
----
-
-## <a name="::tools::lists::lbutlast"></a>Scope: `::tools::lists` | proc: **lbutlast** `[alias exported]`
-
-```tcl
-proc lbutlast {l {def ""}}
-```
-
-# Get list[end-1]  
-
-@return list[end-1] or default  
-
-**Parameters:**
-
-  * **l**: The list
-  * **def**: Default value
-
----
-
-## <a name="::tools::lists::nth"></a>Scope: `::tools::lists` | proc: **nth**
-
-```tcl
-proc nth {l i {def ""}}
-```
-
-# Get list item by index  
-
-@return The value of index or default value  
-
-**Parameters:**
-
-  * **l**: The list
-  * **i**: The index
-
----
-
-## <a name="::tools::lists::nthrest"></a>Scope: `::tools::lists` | proc: **nthrest**
-
-```tcl
-proc nthrest {l i}
-```
-
-# Get sublist start on index to end  
-
-@return The new sublist  
-
-**Parameters:**
-
-  * **l**: The list
-  * **i**: The index
-
----
-
-## <a name="::tools::lists::lfindnext"></a>Scope: `::tools::lists` | proc: **lfindnext** `[alias exported]`
-
-```tcl
-proc lfindnext {l query args}
-```
-
-# Return next of query index  
-
-Next is found index + 1. If -all is set, each founded index + 1 is returned orlse only first result is returned.  
-Of size is set, calcule next + size to generate a list of results that represents the next of founded index.  
-
-args:  
--all Use to return all next values to all index found, orelse return only first result.  
--size Use to set return size (next+size), default is 1  
-
-If next + max > list size, a erros is thrown  
-```tcl
-[findnext {a b c d c y} c -all] == {d y}
-[findnext {a b -opt x y} -opt -size 2] == {x y}
-[findnext {a b -opt x y -opt z f} -opt -all -size 2] == {{x y} {z f}}
-[findnext {a b -opt x y c -opt z f d} -opt -all -size 2] == {{x y} {z f}}
-[findnext {a b -opt x y c -opt z f d} -opt -all] == {x z}
-[findnext {a b -opt x y c -opt z f d} -opt] == x
-```
-
-@return The next  
-
-**Parameters:**
-
-  * **l**: The list
-  * **query**: Query to search
-  * **args**: Arguments -all or/and -size
-
----
-
-## <a name="::tools::lists::lists"></a>Scope: `::tools::lists` | proc: **lists**
-
-```tcl
-proc lists {cmd args}
-```
-
-# Function that handle all commands of lists file  
-
-
-**Parameters:**
-
-  * **cmd**: Command
-  * **d**: The dict
-  * **args**: The command arguments
-
----
-
-## <a name="::tools::dicts::dictget"></a>Scope: `::tools::dicts` | proc: **dictget** `[alias exported]`
-
-```tcl
-proc dictget {d args}
-```
-
-Get value from dict. Last 'key' is the default value  
-
-@patam Args keys to get  
-@return Value or default value  
-
-**Parameters:**
-
-  * **d**: The dict
-
----
-
-## <a name="::tools::dicts::dictmap"></a>Scope: `::tools::dicts` | proc: **dictmap** `[alias exported]`
-
-```tcl
-proc dictmap {d key lambda}
-```
-
-Map value of dict by key.  
-
-```tcl
-map [dict key value] key {{v} {set v}}
-```
-
-
-@patam Dict key  
-@return Lambda to apply  
-
-**Parameters:**
-
-  * **d**: The dict
-
----
-
-## <a name="::tools::dicts::dictkeyslist"></a>Scope: `::tools::dicts` | proc: **dictkeyslist** `[alias exported]`
-
-```tcl
-proc dictkeyslist {d args}
-```
-
-Get list of values by keys  
-
-
-**Parameters:**
-
-  * **d**: The dict
-  * **args**: List of keys to get
-
----
-
-## <a name="::tools::dicts::dictupdate"></a>Scope: `::tools::dicts` | proc: **dictupdate** `[alias exported]`
-
-```tcl
-proc dictupdate {var key lambda}
-```
-
-Update value by lambda result  
-
-```tcl
-update [dict key value] key {{v} {return other}}
-```
-
-
-
-**Parameters:**
-
-  * **var**: The dict
-  * **key**: The dict key
-  * **lambda**: The lambda
-
----
-
-## <a name="::tools::dicts::dicts"></a>Scope: `::tools::dicts` | proc: **dicts**
-
-```tcl
-proc dicts {cmd d args}
-```
-
-Function that handle all commands of dicts file  
-
-
-**Parameters:**
-
-  * **cmd**: Command
-  * **d**: The dict
-  * **args**: The command arguments
 
 ---
 

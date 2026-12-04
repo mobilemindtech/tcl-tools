@@ -2,8 +2,8 @@
 
 package require tcltest
 
-source ./assert.tcl
-source ./lists.tcl
+source [file join [file dirname [file dirname [file normalize [info script]]]] assert.tcl]
+source [file join [file dirname [file dirname [file normalize [info script]]]] lists.tcl]
 
 namespace import ::tcltest::*
 namespace import ::tools::lists::*
@@ -41,5 +41,25 @@ test test-lists {} -body {
   return true
 
 } -result true
+
+
+test lists-findnext-exact {query is not a glob pattern} -body {
+  list [lists findnext {abc 1 a* 2} a*] [lists findnext {x[1] a b c} x\[1\]]
+} -result {2 a}
+
+test lists-findnext-default {} -body {
+  list [lists findnext {a b} z -default none] [lists findnext {a b} z]
+} -result {none {}}
+
+test lists-nth-nthrest {} -body {
+  list [lists nth {a b c} 1] [lists nth {a b c} 9 def] [lists nthrest {a b c} 1] [lists nthrest {a b} 5]
+} -result {b def {b c} {}}
+
+test lists-global-aliases {} -body {
+  list [lfirst {a b}] [llast {a b}] [lhead {} x] [ltail {a b c}] [lsecond {a b}] \
+    [lbutlast {a b c}] [listmap {1 2} {x {expr {$x * 2}}}] [listfilter {1 2 3} {x {expr {$x > 1}}}] \
+    [lfiltermap {1 2 3} {x {expr {$x > 1}}} {x {expr {$x * 10}}}] [lfold {1 2 3} 0 {{a x} {expr {$a + $x}}}] \
+    [lnth {a b c} 2] [lnthrest {a b c} 1] [lfindnext {-k v} -k]
+} -result {a b x {b c} b {a b} {2 4} {2 3} {20 30} 6 c {b c} v}
 
 cleanupTests

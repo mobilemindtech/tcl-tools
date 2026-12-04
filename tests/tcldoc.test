@@ -1,0 +1,53 @@
+#!/usr/bin/env tclsh
+
+package require tcltest
+
+namespace import ::tcltest::*
+
+set root [file dirname [file dirname [file normalize [info script]]]]
+
+proc run_tcldoc {dir args} {
+  set cwd [pwd]
+  cd $dir
+  try {
+    exec [info nameofexecutable] [file join $::root tcldoc.tcl] {*}$args
+  } finally {
+    cd $cwd
+  }
+}
+
+test tcldoc-help {} -body {
+  string match "Usage:*" [run_tcldoc [temporaryDirectory] --help]
+} -result 1
+
+test tcldoc-doc-and-sources-options {} -setup {
+  set src [makeDirectory tcldoc_src]
+  makeFile {namespace eval ::demo {
+  # Say hello
+  #
+  # @param name Who
+  proc hello {name} {
+    return "hello $name"
+  }
+}} demo.tcl $src
+  set out [file join [temporaryDirectory] tcldoc_out.md]
+} -body {
+  run_tcldoc [temporaryDirectory] --sources $src --doc $out
+  set fd [open $out]
+  set md [read $fd]
+  close $fd
+  list [file exists $out] [string match "*proc: **hello***" $md] [string match "**name**: Who*" [lindex [split $md \n] [lsearch -glob [split $md \n] "*name*Who*"]]]
+} -cleanup {
+  removeDirectory tcldoc_src
+  file delete -force $out
+} -result {1 1 1}
+
+test tcldoc-sourcing-does-not-run-main {} -body {
+  set i [interp create]
+  set r [$i eval [list source [file join $::root tcldoc.tcl]]]
+  set ok [$i eval {llength [info commands ::tools::tcldoc::generate_markdown]}]
+  interp delete $i
+  list $r $ok
+} -result {{} 1}
+
+cleanupTests

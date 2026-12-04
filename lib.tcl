@@ -2,8 +2,8 @@ package provide tools 1.0
 
 namespace eval tools {}
 
-set dir [file dirname [file normalize [info script]]]
-source [file join $dir assert.tcl]
-source [file join $dir dicts.tcl]
-source [file join $dir lists.tcl]
-source [file join $dir props.tcl]
+apply {{dir} {
+  foreach f {assert.tcl dicts.tcl lists.tcl props.tcl} {
+    uplevel #0 [list source [file join $dir $f]]
+  }
+}} [file dirname [file normalize [info script]]]

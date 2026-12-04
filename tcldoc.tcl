@@ -259,29 +259,34 @@ proc show_help {} {
 
 proc main {args} {
 
-  set i [lsearch $args --doc]
+  if {[lsearch -exact $args --help] > -1} {
+    show_help
+    exit 0
+  }
 
-  if {$i > 0} {
-    set docpath [lindex $args [expr {$i+1}]]
+  set i [lsearch -exact $args --doc]
+
+  if {$i > -1} {
+    set docpath [lindex $args $i+1]
   } else {
     set docpath "[pwd]/Documentation.md"
   }
 
-  set i [lsearch $args --sources]
+  set i [lsearch -exact $args --sources]
 
-  if {$i > 0} {
-    set path [lindex $args [incr {$i+1}]]
-    set tcl_files [glob -nocomplain $path/*.tcl]
+  if {$i > -1} {
+    set path [lindex $args $i+1]
   } else {
-    set tcl_files [glob -nocomplain [pwd]/*.tcl]
-    set self [file tail [info script]]
-    set idx [lsearch $tcl_files $self]
-    if {$idx != -1} { set tcl_files [lreplace $tcl_files $idx $idx] }
+    set path [pwd]
   }
 
-  if {[lsearch $args --help] > -1} {
-    show_help
-    exit 0
+  # the generator itself is not documented
+  set self [file normalize [info script]]
+  set tcl_files {}
+  foreach f [lsort [glob -nocomplain [file join $path *.tcl]]] {
+    if {[file normalize $f] ne $self} {
+      lappend tcl_files $f
+    }
   }
 
   if {[llength $tcl_files] == 0} {
@@ -292,4 +297,7 @@ proc main {args} {
 
 }
 
-main {*}::argv
+# run only when executed as a script, not when sourced
+if {[info exists ::argv0] && [file normalize $::argv0] eq [file normalize [info script]]} {
+  main {*}$::argv
+}

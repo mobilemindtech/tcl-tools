@@ -3,7 +3,7 @@
 
 package require tcltest
 
-source ./lib.tcl
+source [file join [file dirname [file dirname [file normalize [info script]]]] lib.tcl]
 
 namespace import ::tcltest::*
 
@@ -101,5 +101,47 @@ test test-cases {} -body {
     return true
 
 } -result true
+
+
+oo::class create Free {
+    superclass Props
+    constructor {} { next }
+}
+
+test props-permits-new-unset-prop {reading a prop never set returns empty} -body {
+    set obj [Free new]
+    list [$obj prop missing] [$obj propdef missing def] [$obj present missing]
+} -result {{} def 0}
+
+test props-permits-new-json {} -body {
+    set obj [Free new]
+    $obj props id 1 name ana
+    $obj set_json_props {id ID int}
+    $obj to_json
+} -result {data {ID 1 name ana} tpl {ID int}}
+
+test props-bool {} -body {
+    set obj [MyClass new]
+    lmap v {1 true yes on 0 false no off {} abc} { $obj prop num $v; $obj bool num }
+} -result {1 1 1 1 0 0 0 0 0 0}
+
+test props-permits-new-props {} -body {
+    set obj [MyClass new]
+    $obj permits_new_props
+    $obj prop other 5
+} -result 5
+
+test props-from-to-dict {} -body {
+    set obj [MyClass new]
+    $obj from_dict {id 3 name bob unknown x}
+    list [$obj prop id] [$obj prop name] [dict get [$obj to_dict] id]
+} -result {3 bob 3}
+
+test props-updatemap {} -body {
+    set obj [MyClass new]
+    $obj props id 1 num 2
+    $obj updatemap id num {{v} {expr {$v * 10}}}
+    list [$obj prop id] [$obj prop num]
+} -result {10 20}
 
 cleanupTests

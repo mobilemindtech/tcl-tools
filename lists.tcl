@@ -1,17 +1,6 @@
 namespace eval ::tools::lists {
 
-  namespace export \
-  listmap \
-  listfilter \
-  lfiltermap \
-  lfold \
-  lfirst \
-  lfirst \
-  llast \
-  ltail \
-  lfindnext \
-  lhead \
-  lists
+  namespace export lists
 
   ## Create new list with mapped items
   #
@@ -201,11 +190,11 @@ namespace eval ::tools::lists {
       set size 1
     }
 
-    if {$default_idx > -1 && $default_idx < [llength $args]} {
+    if {$default_idx > -1 && $default_idx + 1 < [llength $args]} {
       set default_val [lindex $args [expr {$default_idx+1}]]
     }
 
-    set idxs [lsearch -all $l $query]
+    set idxs [lsearch -all -exact $l $query]
     set results {}
     foreach i $idxs {
       set next [expr {$i + 1}]
@@ -255,7 +244,6 @@ namespace eval ::tools::lists {
       butlast {butlast {*}$args}
       last {last {*}$args}
       tail {tail {*}$args}
-      head {head {*}$args}
       nth {nth {*}$args}
       nthrest {nthrest {*}$args}
       findnext {findnext {*}$args}
@@ -266,15 +254,18 @@ namespace eval ::tools::lists {
 
   }
 
-  interp alias {} listmap {} map
-  interp alias {} listfilter {} filter
-  interp alias {} lfiltermap {} filtermap
-  interp alias {} lfold {} fold
-  interp alias {} lfirst {} first
-  interp alias {} lhead {} head
-  interp alias {} lsecond {} second
-  interp alias {} lbutlast {} butlast
-  interp alias {} llast {} last
-  interp alias {} ltail {} tail
-  interp alias {} lfindnext {} findnext
+  # global aliases (the targets must be fully qualified)
+  interp alias {} listmap {} ::tools::lists::map
+  interp alias {} listfilter {} ::tools::lists::filter
+  interp alias {} lfiltermap {} ::tools::lists::filtermap
+  interp alias {} lfold {} ::tools::lists::fold
+  interp alias {} lfirst {} ::tools::lists::first
+  interp alias {} lhead {} ::tools::lists::head
+  interp alias {} lsecond {} ::tools::lists::second
+  interp alias {} lbutlast {} ::tools::lists::butlast
+  interp alias {} llast {} ::tools::lists::last
+  interp alias {} ltail {} ::tools::lists::tail
+  interp alias {} lnth {} ::tools::lists::nth
+  interp alias {} lnthrest {} ::tools::lists::nthrest
+  interp alias {} lfindnext {} ::tools::lists::findnext
 }

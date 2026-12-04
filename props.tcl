@@ -50,11 +50,16 @@ namespace eval ::tools::props {
       }
     }
 
-    # Configute to permits add new props
+    # Configure to permit adding new props
     #
-    method pemits_new_props {} {
+    method permits_new_props {} {
       my variable PermitsNew
       set PermitsNew true
+    }
+
+    # Deprecated: misspelled name kept for compatibility, use permits_new_props
+    method pemits_new_props {} {
+      my permits_new_props
     }
 
   # Get or set prop
@@ -80,6 +85,10 @@ namespace eval ::tools::props {
         dict set MyProps $prop_name [lindex $args 1]
       }
 
+      # a prop never set (allowed by -permits-new) is empty
+      if {![dict exists $MyProps $prop_name]} {
+        return {}
+      }
       dict get $MyProps $prop_name
     }
 
@@ -129,15 +138,15 @@ namespace eval ::tools::props {
         }
         map {
           set lambda [lindex $args 0]
-          return [lists map $val $lambda]
+          return [::tools::lists::map $val $lambda]
         }
         filter {
           set lambda [lindex $args 0]
-          return [lists filter $val $lambda]
+          return [::tools::lists::filter $val $lambda]
         }
         filtermap {
           lassign $args filter map
-          return [lists filtermap $val $filter $map]
+          return [::tools::lists::filtermap $val $filter $map]
         }
       }
     }
@@ -163,7 +172,7 @@ namespace eval ::tools::props {
         }
         get {
           if {[llength $args] > 1} {
-            return [dicts get $val {*}$args]
+            return [::tools::dicts::get $val {*}$args]
           } else {
             return [dict get $val [lindex $args 0]]
           }
@@ -226,8 +235,8 @@ namespace eval ::tools::props {
     #
     # @param args The props list, the last value need be a lambda
     method updatemap {args} {
-      set lambda [lists last $args]
-      set keys [lists butlast $args]
+      set lambda [lindex $args end]
+      set keys [lrange $args 0 end-1]
       foreach k $keys {
         my prop $k [apply $lambda [my prop $k]]
       }
@@ -237,10 +246,9 @@ namespace eval ::tools::props {
     # Get value from boolean prop
     #
     # @param name The prop name
-    # @return true if property is 1 or true
+    # @return 1 if the value is a Tcl true value (1, true, yes, on), orelse 0
     method bool {name} {
-      set val [my prop $name]
-      expr {$val == 1 || $val == true}
+      string is true -strict [my prop $name]
     }
 
     # Check if a prop was defined
@@ -289,9 +297,10 @@ namespace eval ::tools::props {
       my variable JsonProps AllowedProps
       set data [dict create]
 
+      my variable PermitsNew
       foreach item $args {
         lassign $item field name type
-        if {[lsearch $AllowedProps $field] > -1} {
+        if {$PermitsNew || [lsearch -exact $AllowedProps $field] > -1} {
           dict set data $field [list $name $type]
         }
       }
@@ -318,9 +327,15 @@ namespace eval ::tools::props {
     # @return The json result
     method to_json {} {
       my variable JsonProps OnlyJsonProps AllowedProps
+      my variable MyProps
       set json [dict create]
       set tpl [dict create]
-      foreach k $AllowedProps {
+      # declared props, plus props added later when new props are permitted
+      set keys $AllowedProps
+      foreach k [dict keys $MyProps] {
+        if {$k ni $keys} { lappend keys $k }
+      }
+      foreach k $keys {
         set val [my prop $k]
         set prop $k
         if {[dict exists $JsonProps $k]} {

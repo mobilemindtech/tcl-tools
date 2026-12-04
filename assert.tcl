@@ -5,7 +5,7 @@ namespace eval ::tools::assert {
   # Throw error
   #
   # @param msg Message to fail
-  proc fail {{msg "Assestion failed"}} {
+  proc fail {{msg "Assertion failed"}} {
     return -code error $msg
   }
 
@@ -13,7 +13,7 @@ namespace eval ::tools::assert {
   #
   # @param bool Value
   # @param msg Message to fail
-  proc assert-true {bool {msg "Assestion failed"}} {
+  proc assert-true {bool {msg "Assertion failed"}} {
     if {!$bool} {
       return -code error $msg
     }
@@ -23,7 +23,7 @@ namespace eval ::tools::assert {
   #
   # @param bool Value
   # @param msg Message to fail
-  proc assert-false {bool {msg "Assestion failed"}} {
+  proc assert-false {bool {msg "Assertion failed"}} {
     if {$bool} {
       return -code error $msg
     }
@@ -33,7 +33,7 @@ namespace eval ::tools::assert {
   #
   # @param cond Condition
   # @param msg Message to fail on error
-  proc assert {cond {msg "Assestion failed"}} {
+  proc assert {cond {msg "Assertion failed"}} {
     set cond [uplevel 1 [list expr $cond]]
     if {!$cond} {
       return -code error $msg
@@ -46,7 +46,7 @@ namespace eval ::tools::assert {
   # @param v2 Second value
   # @param msg Message to fail on error
   proc assert-eq {v1 v2 {msg ""}} {
-    assert {$v1 == $v2}  "Assertation failed: expected $v1 == $v2 is false - $msg"
+    assert {$v1 == $v2}  "Assertion failed: expected $v1 == $v2 is false - $msg"
   }
 
   # Return error if v1 is equal v2
@@ -55,7 +55,7 @@ namespace eval ::tools::assert {
   # @param v2 Second value
   # @param msg Message to fail on error
   proc assert-ne {v1 v2 {msg ""}} {
-    assert {$v1 != $v2} "Assertation failed: expected $v1 != $v2 is false - $msg"
+    assert {$v1 != $v2} "Assertion failed: expected $v1 != $v2 is false - $msg"
   }
 
   # Return error v is empty
@@ -63,7 +63,7 @@ namespace eval ::tools::assert {
   # @param v Value to check
   # @param msg Message to fail on error
   proc assert-empty {v {msg ""}} {
-    assert { $v == ""} "Assertation failed: expected <empty> == $v is false - $msg"
+    assert { $v == ""} "Assertion failed: expected <empty> == $v is false - $msg"
   }
 
   # Return error v is not empty
@@ -71,6 +71,6 @@ namespace eval ::tools::assert {
   # @param v Value to check
   # @param msg Message to fail on error
   proc assert-non-empty {v {msg ""}} {
-    assert { $v != ""} "Assertation failed: expected <non empty> != <empty> is false - $msg"
+    assert { $v != ""} "Assertion failed: expected <non empty> != <empty> is false - $msg"
   }
 }

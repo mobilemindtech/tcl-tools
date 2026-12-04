@@ -1,11 +1,6 @@
 namespace eval ::tools::dicts {
 
-  namespace export \
-    dictget \
-    dictmap \
-    dictkeyslist \
-    dictupdate \
-    dicts
+  namespace export dicts
 
   # Get value from dict. Last 'key' is the default value
   #
@@ -95,8 +90,9 @@ namespace eval ::tools::dicts {
     }
   }
 
-  interp alias {} dictmap {} map
-  interp alias {} dictget {} get
-  interp alias {} dictupdate {} update
-  interp alias {} dictkeyslist {} keyslist
+  # global aliases (the targets must be fully qualified)
+  interp alias {} dictmap {} ::tools::dicts::map
+  interp alias {} dictget {} ::tools::dicts::get
+  interp alias {} dictupdate {} ::tools::dicts::update
+  interp alias {} dictkeyslist {} ::tools::dicts::keyslist
 }
